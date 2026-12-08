@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { KineticHeadline } from './components/hero/KineticHeadline'
 import { PresetMarquee } from './components/hero/PresetMarquee'
 import { CommandPalette } from './components/layout/CommandPalette'
+import { MobileActionBar } from './components/layout/MobileActionBar'
 import { Navbar } from './components/layout/Navbar'
 import { Toast } from './components/layout/Toast'
 import { ExportModal } from './components/modals/ExportModal'
@@ -114,7 +115,7 @@ export default function App() {
         onOpenExport={() => setIsExportOpen(true)}
       />
 
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 py-10 space-y-8">
+      <main className="mx-auto max-w-7xl 2xl:max-w-[1440px] px-3.5 sm:px-6 lg:px-8 py-6 sm:py-10 pb-24 sm:pb-10 space-y-6 sm:space-y-8">
         <KineticHeadline swatches={studio.swatches} isDarkShell={isDarkShell} />
 
         <PresetMarquee
@@ -200,13 +201,22 @@ export default function App() {
           onCopy={copy}
         />
 
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-current/10 pt-6 pb-8 text-xs opacity-60">
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-current/10 pt-6 pb-4 text-xs opacity-60">
           <span>Kroma v4 — Live UI Color, WebGL Shader, Typography &amp; Token Studio</span>
-          <span className="font-mono">
+          <span className="font-mono hidden sm:inline">
             Space: Generate · Drag: Swap Roles · ⌘Z: Undo · ⌘K: Command Palette
           </span>
         </footer>
       </main>
+
+      <MobileActionBar
+        isDarkShell={isDarkShell}
+        canUndo={studio.canUndo}
+        onRegenerate={studio.regenerate}
+        onUndo={studio.undo}
+        onOpenImport={() => setIsImportModalOpen(true)}
+        onOpenExport={() => setIsExportOpen(true)}
+      />
 
       <ExportModal
         isOpen={isExportOpen}

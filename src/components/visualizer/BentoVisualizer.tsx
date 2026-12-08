@@ -47,17 +47,17 @@ function BentoBoard({
         filter: filterUrl,
         fontFamily: fontPairing.body,
       }}
-      className="rounded-3xl border border-black/10 p-5 sm:p-8 shadow-lg transition-colors duration-300 space-y-5"
+      className="rounded-2xl sm:rounded-3xl border border-black/10 p-4 sm:p-6 lg:p-8 shadow-lg transition-colors duration-300 space-y-5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-current/10 pb-5">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-wider opacity-70">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-current/10 pb-4 sm:pb-5">
+        <div className="space-y-1 min-w-0">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-mono uppercase tracking-wider opacity-70">
             <span
-              className="h-2 w-2 rounded-full"
+              className="h-2 w-2 shrink-0 rounded-full"
               style={{ backgroundColor: accent }}
             />
             <span>{badgeText}</span>
-            <span className="rounded bg-current/10 px-1.5 py-0.5">
+            <span className="rounded bg-current/10 px-1.5 py-0.5 truncate max-w-[200px]">
               {fontPairing.name}
             </span>
             {visionFilter !== 'none' && (
@@ -68,7 +68,7 @@ function BentoBoard({
           </div>
           <h2
             style={{ fontFamily: fontPairing.display }}
-            className="text-2xl sm:text-4xl font-extrabold tracking-tight"
+            className="text-xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight"
           >
             Your Next Product, Styled in Real Time
           </h2>
@@ -87,8 +87,9 @@ function BentoBoard({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-        <div className="md:col-span-5 flex flex-col gap-4">
+      {/* Responsive Grid: 1 col mobile -> 2 col tablet -> 12 col desktop */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4">
+        <div className="md:col-span-2 lg:col-span-5 flex flex-col gap-4">
           <RevenueCard
             surface={surface}
             ink={ink}
@@ -104,7 +105,7 @@ function BentoBoard({
           />
         </div>
 
-        <div className="md:col-span-4">
+        <div className="md:col-span-1 lg:col-span-4">
           <PricingCard
             surface={surface}
             ink={ink}
@@ -113,7 +114,7 @@ function BentoBoard({
           />
         </div>
 
-        <div className="md:col-span-3 flex flex-col gap-4">
+        <div className="md:col-span-1 lg:col-span-3 flex flex-col gap-4">
           <SvgRecolorCard
             canvas={canvas}
             surface={surface}
@@ -123,7 +124,7 @@ function BentoBoard({
           />
         </div>
 
-        <div className="md:col-span-12">
+        <div className="md:col-span-2 lg:col-span-12">
           <ButtonMatrixCard
             surface={surface}
             ink={ink}
@@ -157,7 +158,6 @@ export function BentoVisualizer({
 
   return (
     <section aria-label="Live UI Bento Visualizer" className="space-y-3">
-      {/* Hidden SVG Color-Blindness Matrices */}
       <svg className="sr-only" aria-hidden="true">
         <defs>
           <filter id="kroma-vision-protanopia">
@@ -187,18 +187,18 @@ export function BentoVisualizer({
         </defs>
       </svg>
 
-      {/* Split-Screen & Twin Toolbar */}
+      {/* Toolbar */}
       <div
-        className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-2.5 ${
+        className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3.5 sm:px-4 py-2.5 ${
           isDarkShell
             ? 'border-white/10 bg-[#18181D]'
             : 'border-black/10 bg-white'
         }`}
       >
         <div className="flex items-center gap-2 text-xs">
-          <Contrast className="h-4 w-4 text-[#0066FF]" />
+          <Contrast className="h-4 w-4 shrink-0 text-[#0066FF]" />
           <span className="font-bold">Live UI Visualizer</span>
-          <span className="hidden sm:inline opacity-60">
+          <span className="hidden md:inline opacity-60">
             · Auto-derived {twinLabel} ready for comparison
           </span>
         </div>
@@ -214,7 +214,7 @@ export function BentoVisualizer({
             }`}
           >
             <Columns2 className="h-3.5 w-3.5" />
-            <span>{splitMode ? 'Exit Split Compare' : 'Light / Dark Split'}</span>
+            <span>{splitMode ? 'Exit Split' : 'Light / Dark Split'}</span>
           </button>
 
           <button
@@ -228,6 +228,33 @@ export function BentoVisualizer({
         </div>
       </div>
 
+      {/* Dedicated Touch-Friendly Slider Bar in Split Mode (never hijacks mobile vertical scroll) */}
+      {splitMode && (
+        <div
+          className={`flex items-center gap-3 rounded-2xl border px-4 py-2.5 ${
+            isDarkShell
+              ? 'border-white/10 bg-[#18181D]'
+              : 'border-black/10 bg-white'
+          }`}
+        >
+          <span className="shrink-0 font-mono text-[10px] sm:text-[11px] opacity-70">
+            Active ({currentlyDark ? 'Dark' : 'Light'})
+          </span>
+          <input
+            type="range"
+            min={5}
+            max={95}
+            value={splitPos}
+            onChange={(e) => setSplitPos(Number(e.target.value))}
+            aria-label="Slide to compare Light and Dark theme twin"
+            className="w-full accent-[#0066FF] cursor-ew-resize"
+          />
+          <span className="shrink-0 font-mono text-[10px] sm:text-[11px] opacity-70">
+            {twinLabel} ({splitPos}%)
+          </span>
+        </div>
+      )}
+
       {/* Preview Container */}
       {!splitMode ? (
         <BentoBoard
@@ -237,56 +264,45 @@ export function BentoVisualizer({
           badgeText={currentlyDark ? 'Active Dark Theme' : 'Active Light Theme'}
         />
       ) : (
-        <div className="space-y-2.5">
-          <div className="relative overflow-hidden rounded-3xl select-none">
-            {/* Base Layer: Derived Twin */}
+        <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl select-none">
+          <BentoBoard
+            swatches={twinSwatches}
+            visionFilter={visionFilter}
+            fontPairing={fontPairing}
+            badgeText={`Auto ${twinLabel}`}
+          />
+
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{ clipPath: `inset(0 ${100 - splitPos}% 0 0)` }}
+          >
             <BentoBoard
-              swatches={twinSwatches}
+              swatches={swatches}
               visionFilter={visionFilter}
               fontPairing={fontPairing}
-              badgeText={`Auto ${twinLabel}`}
-            />
-
-            {/* Clipped Overlay Layer: Active Palette */}
-            <div
-              className="pointer-events-none absolute inset-0"
-              style={{ clipPath: `inset(0 ${100 - splitPos}% 0 0)` }}
-            >
-              <BentoBoard
-                swatches={swatches}
-                visionFilter={visionFilter}
-                fontPairing={fontPairing}
-                badgeText={currentlyDark ? 'Active Dark Theme' : 'Active Light Theme'}
-              />
-            </div>
-
-            {/* Vertical Divider Line + Handle */}
-            <div
-              style={{ left: `${splitPos}%` }}
-              className="pointer-events-none absolute inset-y-0 z-20 w-0.5 bg-[#0066FF] shadow-[0_0_16px_rgba(0,102,255,0.85)]"
-            >
-              <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 grid h-9 w-9 place-items-center rounded-full bg-[#0066FF] text-white shadow-xl ring-4 ring-white/80">
-                <ArrowLeftRight className="h-4 w-4" />
-              </div>
-            </div>
-
-            {/* Full-Area Accessible Range Slider */}
-            <input
-              type="range"
-              min={5}
-              max={95}
-              value={splitPos}
-              onChange={(e) => setSplitPos(Number(e.target.value))}
-              aria-label="Drag to compare Light and Dark theme twin"
-              className="absolute inset-0 z-30 h-full w-full cursor-ew-resize opacity-0"
+              badgeText={currentlyDark ? 'Active Dark Theme' : 'Active Light Theme'}
             />
           </div>
 
-          <div className="flex items-center justify-between text-[11px] font-mono opacity-65 px-1">
-            <span>← Left: Active ({currentlyDark ? 'Dark' : 'Light'})</span>
-            <span>Drag divider ({splitPos}%)</span>
-            <span>Right: Auto {twinLabel} →</span>
+          <div
+            style={{ left: `${splitPos}%` }}
+            className="pointer-events-none absolute inset-y-0 z-20 w-0.5 bg-[#0066FF] shadow-[0_0_16px_rgba(0,102,255,0.85)]"
+          >
+            <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 grid h-9 w-9 place-items-center rounded-full bg-[#0066FF] text-white shadow-xl ring-4 ring-white/80">
+              <ArrowLeftRight className="h-4 w-4" />
+            </div>
           </div>
+
+          {/* Direct drag overlay enabled on md+ desktop/tablet; mobile uses the dedicated slider bar above */}
+          <input
+            type="range"
+            min={5}
+            max={95}
+            value={splitPos}
+            onChange={(e) => setSplitPos(Number(e.target.value))}
+            aria-label="Drag to compare Light and Dark theme twin"
+            className="hidden md:block absolute inset-0 z-30 h-full w-full cursor-ew-resize opacity-0"
+          />
         </div>
       )}
     </section>
