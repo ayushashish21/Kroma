@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.kroma-marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+.kroma-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 0.75rem;
+  animation: kroma-marquee-scroll 34s linear infinite;
+}
+
+.kroma-marquee:hover .kroma-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes kroma-marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kroma-marquee-track {
+    animation: none;
+  }
+}
